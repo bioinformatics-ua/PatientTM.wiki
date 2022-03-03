@@ -30,15 +30,22 @@ Important notes to consider when configuring the desired python command:
 
 ## Sequence-level prediction
 
-sliding window
-network parameters
-here we used precomputed representations
-readmission/diagnosis distinction with a different flag. Codes to predict further divided with another flag
+Currently, when using multiple admissions to provide context in patient trajectory modelling, PatientTM uses pretrained admission-level models to precompute embeddings for each patient admission.
+
+Important notes to consider in the sequence-level architecture:
+
+* PatientTM processes patient timelines using a sliding window mechanism that iterates over the patient trajectory, creating windows of 3 and 6 (these values were predefined) admissions. To select the size of the sliding window to be used, provided the `--visit_sliding_window` argument with `3` or `6`.
+
+* Two different recurrent architectures are supported: `GRU` and `LSTM`. The desired architecture must be provided using the `--recurrent_network` flag. Other parameters can also be defined such as: `--recurrent_hidden_size`, `--recurrent_num_layers`, 
+
+* To use bidirectionality in the recurrent architecture, provide the `--bidirectional` boolean flag.
+
+* Preliminary feature: `--multi_hot_diag` can be used to run the system using a multi-hot encoding of the input diagnoses codes, however this is still experimental and is used to compare with the LIG-Doctor solution. In the feature it will be expanded to support multi-hot encoding with embedding representations.
 
 ### Early readmission (30 days)
 
-    $ CUDA_VISIBLE_DEVICES=0 python3 ./main.py   --task_name trajectory_modelling --trajectory_subtask_name readmission  --readmission_mode discharge   --do_train   --data_dir /clinicalBERT/data/extended_folds/discharge_subjectsplit_trajectory/ --output_dir /clinicalBERT/results/result_discharge  --train_batch_size 64 --num_train_epochs 200 --learning_rate 0.1 --recurrent_num_layers 2 --recurrent_hidden_size 100 --recurrent_network LSTM --bidirectional --visit_sliding_window 3
+    $ CUDA_VISIBLE_DEVICES=0 python3 ./main.py   --task_name trajectory_modelling --trajectory_subtask_name readmission  --readmission_mode discharge   --do_train   --data_dir /PatientTM/data/extended_folds/discharge_subjectsplit_trajectory/ --output_dir /PatientTM/results/result_discharge  --train_batch_size 64 --num_train_epochs 30 --learning_rate 0.001 --recurrent_num_layers 2 --recurrent_hidden_size 100 --recurrent_network LSTM --bidirectional --visit_sliding_window 3
 
 ### Next visit diagnoses
 
-    $ CUDA_VISIBLE_DEVICES=0 python3 ./main.py   --task_name trajectory_modelling --trajectory_subtask_name diagnosis --codes_to_predict small_diag_icd9  --readmission_mode discharge   --do_train   --data_dir /clinicalBERT/data/extended_folds/discharge_subjectsplit_trajectory/ --output_dir /clinicalBERT/results/result_discharge  --train_batch_size 64 --num_train_epochs 200 --learning_rate 0.1 --recurrent_num_layers 2 --recurrent_hidden_size 100 --recurrent_network LSTM --bidirectional --visit_sliding_window 3
+    $ CUDA_VISIBLE_DEVICES=0 python3 ./main.py   --task_name trajectory_modelling --trajectory_subtask_name diagnosis --codes_to_predict small_diag_icd9  --readmission_mode discharge   --do_train   --data_dir /PatientTM/data/extended_folds/discharge_subjectsplit_trajectory/ --output_dir /PatientTM/results/result_discharge  --train_batch_size 64 --num_train_epochs 30 --learning_rate 0.001 --recurrent_num_layers 2 --recurrent_hidden_size 100 --recurrent_network LSTM --bidirectional --visit_sliding_window 3
