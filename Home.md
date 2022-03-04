@@ -4,7 +4,7 @@ PatientTM is a solution for modelling patient trajectories according to differen
 PatientTM can operate at two different levels, performing predictions at the individual admission level or at a sequence-based level where multiple admissions are considered through a sliding window mechanism. As of now, PatientTM supports the prediction of two different clinical outcomes: early patient readmission (30 days), and next visit diagnoses prediction.
 
 # Running the system
-Example commands for running PatientTM in the different possible configurations are provided below. PLEASE ensure that you run the code from the `cbert_precomputed_10stratified_folds_multitask` branch as it contains the most recent and developed version of PatientTM.
+Example commands for running PatientTM in the different possible configurations are provided below.
 
 Important notes to consider when configuring the desired python command:
 
