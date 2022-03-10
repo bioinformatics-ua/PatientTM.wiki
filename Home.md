@@ -10,7 +10,7 @@ Important notes to consider when configuring the desired python command:
 
 * To use GPU resources during model development, provide the CUDA_VISIBLE_DEVICES environment variable before the Python command.
 
-* PatientTM supports different input features, which can be used either separately or combined in feature sets. Input features to be used must be provided in the Python command using the `-feat` argument. Please provide one or more features from the following list: `clinical_text`, `daystoprevadmit`, `duration`, `diag_ccs`, `proc_ccs`, `small_diag_icd9`, `small_proc_icd9`, `cui`.
+* PatientTM supports different input features, which can be used either separately or combined in feature sets. Input features to be used must be provided in the Python command using the `-feat` argument. Please provide one or more features from the following list: `clinical_text`, `precomputed_clinical_text`, `daystoprevadmit`, `duration`, `diag_ccs`, `proc_ccs`, `small_diag_icd9`, `small_proc_icd9`, `cui`.
 
 * PatientTM supports the prediction of diagnoses codes using two different standard vocabularies: a simplified version of ICD9, and CCS. To select the type of vocabulary to be used, provide the `--codes_to_predict` argument with one the following parameters: `small_diag_icd9`, `diag_ccs`.
 
