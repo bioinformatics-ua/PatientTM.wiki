@@ -27,11 +27,24 @@ Important notes to consider when configuring the desired python command:
 ## Admission-level prediction
 ### Early readmission (30 days)
 
-    $ CUDA_VISIBLE_DEVICES=0 python3 ./main.py   --task_name readmission   --readmission_mode discharge   --do_train   --data_dir /PatientTM/data/extended_folds/discharge_subjectsplit/   --bert_model /PatientTM/model/pretraining   --max_seq_length 512   --output_dir /PatientTM/results/result_discharge --early_stop --train_batch_size 64 --num_train_epochs 30 --learning_rate 0.001 --subsampling -feat daystoprevadmit duration clinical_text
+    CUDA_VISIBLE_DEVICES=0 python3 ./main.py   --task_name readmission   --readmission_mode discharge   --do_train   --data_dir /PatientTM/data/extended_folds/discharge_subjectsplit/   --bert_model /PatientTM/model/pretraining   --max_seq_length 512   --output_dir /PatientTM/results/result_discharge --early_stop --train_batch_size 64 --num_train_epochs 30 --learning_rate 0.001 --subsampling -feat daystoprevadmit duration clinical_text
 
 ### Next visit diagnoses
 
-    $ CUDA_VISIBLE_DEVICES=0 python3 ./main.py   --task_name diagnosis_prediction   --readmission_mode discharge   --do_train   --data_dir /PatientTM/data/extended_folds/discharge_subjectsplit/  --bert_model /PatientTM/model/pretraining   --max_seq_length 512   --output_dir /PatientTM/results/result_discharge --early_stop  --train_batch_size 64 --num_train_epochs 30 --learning_rate 0.001 --codes_to_predict small_diag_icd9 -feat clinical_text small_diag_icd9
+    CUDA_VISIBLE_DEVICES=0 python3 ./main.py   --task_name diagnosis_prediction   --readmission_mode discharge   --do_train   --data_dir /PatientTM/data/extended_folds/discharge_subjectsplit/  --bert_model /PatientTM/model/pretraining   --max_seq_length 512   --output_dir /PatientTM/results/result_discharge --early_stop  --train_batch_size 64 --num_train_epochs 30 --learning_rate 0.001 --codes_to_predict small_diag_icd9 -feat clinical_text small_diag_icd9
+
+### Extra: Precomputed vs Runtime text representations
+
+When using the admission-level architecture in the `readmission` or `diagnosis_prediction` tasks with clinical text as an input feature, it is possible to use precomputed representations or to generate embedding representations for clinical text in runtime.
+
+* Precomputed text representations greatly speed up model training and can be used by providing the `--precomputed_text` flag. However, they require an additional preprocessing procedure where clinical text representations are firstly extracted with clinicalBERT and saved to disk.
+
+* Runtime generated text representations are much more time-expensive but provide the benefit of enabling fine-tuning clinicalBERT. PatientTM provides the possibility of defining the number of BERT layers to fine-tune (ordered from the last to first BERT layer) through flag `--bert_num_trainable_layers`. It is also possible to define the number of epochs for BERT fine-tuning through flag `--bert_finetune_epochs`.
+
+Example code for finetuning clinicalBERT and using runtime generated text representations:
+
+    CUDA_VISIBLE_DEVICES=0 python3 ./main.py   --task_name readmission   --readmission_mode discharge   --do_train   --data_dir /PatientTM/data/extended_folds/discharge_subjectsplit/   --bert_model /PatientTM/model/pretraining   --max_seq_length 512   --output_dir /PatientTM/results/result_discharge --early_stop --train_batch_size 64 --num_train_epochs 3 --bert_finetune_epochs 3 --bert_num_trainable_layers 2  --learning_rate 0.0001 --subsampling -feat clinical_text
+
 
 ## Sequence-level prediction
 
@@ -49,8 +62,8 @@ Important notes to consider in the sequence-level architecture:
 
 ### Early readmission (30 days)
 
-    $ CUDA_VISIBLE_DEVICES=0 python3 ./main.py   --task_name trajectory_modelling --trajectory_subtask_name readmission  --readmission_mode discharge   --do_train   --data_dir /PatientTM/data/extended_folds/discharge_subjectsplit_trajectory/ --output_dir /PatientTM/results/result_discharge  --train_batch_size 64 --num_train_epochs 30 --learning_rate 0.001 --recurrent_num_layers 2 --recurrent_hidden_size 100 --recurrent_network LSTM --bidirectional --visit_sliding_window 3
+    CUDA_VISIBLE_DEVICES=0 python3 ./main.py   --task_name trajectory_modelling --trajectory_subtask_name readmission  --readmission_mode discharge   --do_train   --data_dir /PatientTM/data/extended_folds/discharge_subjectsplit_trajectory/ --output_dir /PatientTM/results/result_discharge  --train_batch_size 64 --num_train_epochs 30 --learning_rate 0.001 --recurrent_num_layers 2 --recurrent_hidden_size 100 --recurrent_network LSTM --bidirectional --visit_sliding_window 3
 
 ### Next visit diagnoses
 
-    $ CUDA_VISIBLE_DEVICES=0 python3 ./main.py   --task_name trajectory_modelling --trajectory_subtask_name diagnosis --codes_to_predict small_diag_icd9  --readmission_mode discharge   --do_train   --data_dir /PatientTM/data/extended_folds/discharge_subjectsplit_trajectory/ --output_dir /PatientTM/results/result_discharge  --train_batch_size 64 --num_train_epochs 30 --learning_rate 0.001 --recurrent_num_layers 2 --recurrent_hidden_size 100 --recurrent_network LSTM --bidirectional --visit_sliding_window 3
+    CUDA_VISIBLE_DEVICES=0 python3 ./main.py   --task_name trajectory_modelling --trajectory_subtask_name diagnosis --codes_to_predict small_diag_icd9  --readmission_mode discharge   --do_train   --data_dir /PatientTM/data/extended_folds/discharge_subjectsplit_trajectory/ --output_dir /PatientTM/results/result_discharge  --train_batch_size 64 --num_train_epochs 30 --learning_rate 0.001 --recurrent_num_layers 2 --recurrent_hidden_size 100 --recurrent_network LSTM --bidirectional --visit_sliding_window 3
